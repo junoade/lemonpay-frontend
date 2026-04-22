@@ -38,9 +38,14 @@ export const useWalletStore = defineStore('wallet', () => {
 
   async function charge(currency, amount) {
     loading.value = true
+    error.value = null
     try {
-      await api.charge(currency, amount)
-      await fetchBalances()
+      const result = await api.charge(currency, amount)
+      await Promise.all([fetchBalances(), fetchTransactions()])
+      return result
+    } catch (e) {
+      error.value = e.message
+      throw e
     } finally {
       loading.value = false
     }

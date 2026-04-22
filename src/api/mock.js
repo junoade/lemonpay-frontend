@@ -34,6 +34,14 @@ export const mockApi = {
     await delay(500)
     const bal = mockBalances.find(b => b.currency === currency)
     if (bal) bal.amount += amount
+    mockTransactions.unshift({
+      id: Date.now(),
+      type: 'CHARGE',
+      amount,
+      currency,
+      direction: 'CREDIT',
+      createdAt: new Date().toISOString(),
+    })
     return {
       walletId: MOCK_WALLET_ID,
       currency,

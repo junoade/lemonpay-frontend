@@ -32,7 +32,8 @@ const validationMsg = computed(() => {
 })
 
 function selectQuickAmount(val) {
-  amount.value = val
+  const current = amount.value || 0
+  amount.value = Math.min(current + val, 1000000)
   errorMsg.value = ''
 }
 
@@ -102,13 +103,10 @@ function close() {
             <button
               v-for="qa in quickAmounts"
               :key="qa"
-              class="py-2 rounded-lg text-sm font-medium transition-colors"
-              :class="amount === qa
-                ? 'bg-yellow-400 text-white'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'"
+              class="py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-600 hover:bg-gray-200 active:bg-yellow-400 active:text-white transition-colors"
               @click="selectQuickAmount(qa)"
             >
-              {{ (qa / 10000).toFixed(0) }}만
+              +{{ (qa / 10000).toFixed(0) }}만
             </button>
           </div>
 

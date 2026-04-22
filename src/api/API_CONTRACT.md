@@ -2,7 +2,7 @@
 
 ## Base URL
 - Dev (Mock): Uses in-memory mock data
-- Dev (Backend): http://localhost:8080/api
+- Dev (Backend): http://localhost:8080/api/v1
 - Prod: TBD
 
 ## Authentication
@@ -12,19 +12,44 @@ All requests require: `Authorization: Bearer <jwt_token>`
 
 ### Wallet
 
-#### GET /wallet/balances
+**Base URL**: `/api/v1/wallets`
+
+> **Notes:**
+> - walletId, memberId는 UUID 타입 (String)
+> - amount는 BigDecimal (소수점 4자리)
+> - 인증 미구현 상태 → memberId는 임시로 Request Body에 포함 (TODO: JWT 전환 예정)
+> - currency 검증: 양수 여부만 API 레벨에서 검증, 통화별 최소금액은 도메인 레벨
+
+#### GET /api/v1/wallets/{walletId}/balances
 Response:
 ```json
-[
-  { "currency": "KRW", "balance": 50000.0, "symbol": "₩", "flag": "🇰🇷" },
-  { "currency": "USD", "balance": 100.00, "symbol": "$", "flag": "🇺🇸" },
-  { "currency": "JPY", "balance": 0.0, "symbol": "¥", "flag": "🇯🇵" }
-]
+{
+  "walletId": "550e8400-e29b-41d4-a716-446655440000",
+  "balances": [
+    { "currency": "KRW", "amount": 50000.0000 },
+    { "currency": "USD", "amount": 100.0000 }
+  ]
+}
 ```
 
-#### POST /wallet/charge
-Request: `{ "currency": "KRW", "amount": 10000 }`
-Response: `{ "success": true }`
+#### POST /api/v1/wallets/{walletId}/charge
+Request:
+```json
+{
+  "memberId": "650e8400-e29b-41d4-a716-446655440000",
+  "currency": "KRW",
+  "amount": 10000
+}
+```
+Response:
+```json
+{
+  "walletId": "550e8400-e29b-41d4-a716-446655440000",
+  "currency": "KRW",
+  "chargedAmount": 10000.0000,
+  "balance": { "currency": "KRW", "amount": 60000.0000 }
+}
+```
 
 ### Payment
 

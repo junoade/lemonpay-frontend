@@ -2,16 +2,12 @@
 const delay = (ms = 300) => new Promise(resolve => setTimeout(resolve, ms))
 
 // Mock data
-const mockWallet = {
-  id: 1,
-  memberId: 1,
-  status: 'ACTIVE',
-}
+const MOCK_WALLET_ID = '550e8400-e29b-41d4-a716-446655440000'
 
 const mockBalances = [
-  { currency: 'KRW', balance: 50000, symbol: '₩', flag: '🇰🇷' },
-  { currency: 'USD', balance: 100.00, symbol: '$', flag: '🇺🇸' },
-  { currency: 'JPY', balance: 0, symbol: '¥', flag: '🇯🇵' },
+  { currency: 'KRW', amount: 50000.0000 },
+  { currency: 'USD', amount: 100.0000 },
+  { currency: 'JPY', amount: 0.0000 },
 ]
 
 const mockTransactions = [
@@ -30,13 +26,20 @@ const mockRates = {
 }
 
 export const mockApi = {
-  getWallet: async () => { await delay(); return mockWallet },
-  getBalances: async () => { await delay(); return mockBalances },
+  getBalances: async () => {
+    await delay()
+    return { walletId: MOCK_WALLET_ID, balances: mockBalances }
+  },
   charge: async (currency, amount) => {
     await delay(500)
     const bal = mockBalances.find(b => b.currency === currency)
-    if (bal) bal.balance += amount
-    return { success: true }
+    if (bal) bal.amount += amount
+    return {
+      walletId: MOCK_WALLET_ID,
+      currency,
+      chargedAmount: amount,
+      balance: { currency, amount: bal ? bal.amount : amount },
+    }
   },
   getTransactions: async () => { await delay(); return { content: mockTransactions, totalElements: mockTransactions.length } },
   getRate: async (from, to) => {

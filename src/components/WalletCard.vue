@@ -8,6 +8,9 @@ const emit = defineEmits(['charge', 'exchange'])
 const walletStore = useWalletStore()
 const { formatAmount } = useMoney()
 
+const currencyFlags = { KRW: '\u{1F1F0}\u{1F1F7}', USD: '\u{1F1FA}\u{1F1F8}', JPY: '\u{1F1EF}\u{1F1F5}', EUR: '\u{1F1EA}\u{1F1FA}' }
+const getFlag = (currency) => currencyFlags[currency] || '\u{1F4B1}'
+
 const hasBalance = computed(() => walletStore.balances.length > 0)
 </script>
 
@@ -49,17 +52,17 @@ const hasBalance = computed(() => walletStore.balances.length > 0)
       >
         <!-- Currency Info -->
         <div class="flex items-center gap-3">
-          <span class="text-2xl">{{ bal.flag }}</span>
+          <span class="text-2xl">{{ getFlag(bal.currency) }}</span>
           <div>
             <p class="text-sm font-semibold text-gray-800">{{ bal.currency }}</p>
-            <p class="text-xs text-gray-400">{{ formatAmount(bal.balance, bal.currency) }}</p>
+            <p class="text-xs text-gray-400">{{ formatAmount(bal.amount, bal.currency) }}</p>
           </div>
         </div>
 
         <!-- Amount + Action -->
         <div class="flex items-center gap-2">
           <span class="text-sm font-bold text-gray-700">
-            {{ formatAmount(bal.balance, bal.currency) }}
+            {{ formatAmount(bal.amount, bal.currency) }}
           </span>
           <button
             v-if="bal.currency === 'KRW'"

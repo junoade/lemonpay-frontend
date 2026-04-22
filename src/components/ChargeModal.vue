@@ -123,6 +123,15 @@ function close() {
                 :class="validationMsg ? 'border-red-300' : 'border-gray-200'"
                 :disabled="charging"
               />
+              <button
+                v-if="amount"
+                type="button"
+                class="absolute right-12 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500 transition-colors"
+                @click="amount = null; errorMsg = ''"
+                aria-label="금액 초기화"
+              >
+                &times;
+              </button>
               <span class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm">원</span>
             </div>
             <p v-if="validationMsg" class="mt-1.5 text-xs text-red-500">{{ validationMsg }}</p>
